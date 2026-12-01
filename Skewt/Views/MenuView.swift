@@ -65,6 +65,12 @@ struct MenuView: View {
     }
     
     var body: some View {
+        GeometryReader { geometry in
+            menuContent(horizontalSafeAreaInsets: geometry.safeAreaInsets)
+        }
+    }
+
+    private func menuContent(horizontalSafeAreaInsets: EdgeInsets) -> some View {
         VStack(alignment: .leading) {
             HStack {
                 Picker("Forecast or Sounding", selection: $soundingOrForecast) {
@@ -83,7 +89,7 @@ struct MenuView: View {
             case .sounding:
                 soundingSelectionView
             case .forecast:
-                forecastSelectionView
+                forecastSelectionView(horizontalSafeAreaInsets: horizontalSafeAreaInsets)
             }
             
             Spacer(minLength: 0)
@@ -313,7 +319,7 @@ struct MenuView: View {
     }
     
     @ViewBuilder
-    private var forecastSelectionView: some View {
+    private func forecastSelectionView(horizontalSafeAreaInsets: EdgeInsets) -> some View {
         if !isSearching {
             modelSelectionView
         }
@@ -327,7 +333,8 @@ struct MenuView: View {
                 if store.state.locationState.locationIfKnown != nil {
                     Section(header: sectionHeader(
                         image: Image(systemName:"location.fill"),
-                        text: "Current location"
+                        text: "Current location",
+                        horizontalSafeAreaInsets: horizontalSafeAreaInsets
                     )) {
                         currentLocationView
                     }
@@ -335,7 +342,8 @@ struct MenuView: View {
                                 
                 Section(header: sectionHeader(
                     image: Image(systemName:"map.fill"),
-                    text: "Nearby locations"
+                    text: "Nearby locations",
+                    horizontalSafeAreaInsets: horizontalSafeAreaInsets
                 )) {
                     ForEach(forecastLocations, id: \.self) {
                         row(forLocation: $0)
@@ -345,9 +353,14 @@ struct MenuView: View {
         }
         .contentMargins(.horizontal, 0, for: .scrollContent)
         .listStyle(.plain)
+        .scrollEdgeEffectHidden(true, for: .top)
     }
     
-    private func sectionHeader(image: Image, text: String) -> some View {
+    private func sectionHeader(
+        image: Image,
+        text: String,
+        horizontalSafeAreaInsets: EdgeInsets
+    ) -> some View {
         HStack {
             // The blue rectangle is put into an overlay instead of fill/background
             //  to avoid SwiftUI hiding it when the header is pinned at the top.
@@ -374,14 +387,28 @@ struct MenuView: View {
         .listRowInsets(EdgeInsets())
         .shadow(color: .black, radius: 1, x: 1, y: 1)
         .foregroundStyle(.menuSectionHeaderText)
-        .background(
-            LinearGradient(
-                colors: [.menuSectionHeaderGradient1, .menuSectionHeaderGradient2],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            .frame(maxHeight: 40)
-        )
+        .background {
+            GeometryReader { geometry in
+                let horizontalInset = max(
+                    horizontalSafeAreaInsets.leading,
+                    horizontalSafeAreaInsets.trailing
+                )
+
+                LinearGradient(
+                    colors: [.menuSectionHeaderGradient1, .menuSectionHeaderGradient2],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(
+                    width: geometry.size.width + horizontalInset * 2,
+                    height: 40
+                )
+                .offset(
+                    x: -horizontalInset,
+                    y: (geometry.size.height - 40) / 2
+                )
+            }
+        }
         .padding([.bottom], 5)
     }
     
