@@ -21,7 +21,7 @@ struct DisplayOptionsView: View {
     }
     
     private var topAltitude: Double {
-        store.state.plotOptions.altitudeRange?.upperBound ?? Self.maximumAltitude
+        Self.maximumAltitude
     }
 
     var body: some View {
@@ -45,29 +45,6 @@ struct DisplayOptionsView: View {
                 
                 Section {
                     lineStyles
-                }
-                
-                Section() {
-                    VStack {
-                        HStack {
-                            Text("Maximum altitude")
-                            
-                            Spacer()
-                            
-                            Text("\(altitudeFormatter.string(from: topAltitude as NSNumber)!) feet")
-                        }
-                        
-                        Slider(
-                            value: Binding<Double>(
-                                get: { store.state.plotOptions.altitudeRange?.upperBound ?? Self.maximumAltitude },
-                                set: {
-                                    store.dispatch(PlotOptions.Action.setAltitudeRange(0.0...$0))
-                                }
-                            ),
-                            in: Self.minimumMaximumAltitude...Self.maximumAltitude,
-                            step: 1_000.0
-                        )
-                    }
                 }
             }
             .pickerStyle(.segmented)
