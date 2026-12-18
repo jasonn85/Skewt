@@ -558,10 +558,6 @@ struct AnnotatedSkewtPlotView: View {
         var plot = SkewtPlot(data: sounding?.data)
         plot.skew = plotOptions.skew
         
-        if let altitudeRange = plotOptions.altitudeRange {
-            plot.altitudeRange = altitudeRange
-        }
-        
         return plot
     }
     

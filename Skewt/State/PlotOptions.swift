@@ -9,7 +9,6 @@ import Foundation
 
 struct PlotOptions: Codable {
     enum Action: Skewt.Action, Codable {
-        case setAltitudeRange(ClosedRange<Double>)
         case setSkew(Double)
         case setShowSurfaceParcelByDefault(Bool)
         case setShowMovableParcel(Bool)
@@ -79,7 +78,6 @@ struct PlotOptions: Codable {
         var id: Self { self }
     }
         
-    var altitudeRange: ClosedRange<Double>?
     var skew: Double
     var showSurfaceParcelByDefault: Bool
     var showMovableParcel: Bool
@@ -97,7 +95,6 @@ struct PlotOptions: Codable {
 
 extension PlotOptions {
     init() {
-        altitudeRange = nil
         skew = 1.0
         showSurfaceParcelByDefault = true
         showMovableParcel = true
@@ -127,8 +124,6 @@ extension PlotOptions {
         
         if let action = action as? PlotOptions.Action {
             switch action  {
-            case .setAltitudeRange(let range):
-                options.altitudeRange = range
             case .setSkew(let skew):
                 options.skew = skew
             case .setShowSurfaceParcelByDefault(let showSurfaceParcel):
